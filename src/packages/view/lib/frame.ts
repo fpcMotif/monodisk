@@ -1,6 +1,6 @@
 import type { Entry } from "../../scanner/index";
 import { partition } from "./layout";
-import type { Tile } from "./layout";
+import type { Tile, Weight } from "./layout";
 import { fit, formatBytes, orderEntries, printable } from "./text";
 
 type Frame = {
@@ -20,7 +20,9 @@ let cachedTiles: Tile[] = [];
 let cachedLookup = new Map<number, Entry>();
 function geometry(rows: Entry[], width: number, height: number): void {
   if (rows === cachedRows && width === cachedWidth && height === cachedHeight) return;
-  const weighted = orderEntries(rows, 0, false).filter((item) => item.allocated > 0);
+  const weighted: Weight[] = orderEntries(rows, 0, false)
+    .filter((item) => item.allocated > 0)
+    .map((item) => ({ id: item.id, allocated: item.allocated }));
   cachedTiles = partition(weighted, 0, 0, width, height);
   cachedLookup = new Map<number, Entry>();
   for (const row of rows) cachedLookup.set(row.id, row);

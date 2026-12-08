@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun scripts/build.ts && scriptc build src/main.ts --ffi native/ffi.json -o dist/monodisk",
+    "build": "bun scripts/build.ts && scriptc build src/main.ts --ffi native/ffi.json --strict -o dist/monodisk",
     "test": "bun test",
     "test:native": "clang++ -std=c++20 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer native/scan.cpp native/tests.cpp -o dist/native-tests && ./dist/native-tests",
     "typecheck": "tsc --noEmit",
@@ -23,7 +23,10 @@
     "oxfmt": "^0.70.0",
     "oxlint": "^1.85.0",
     "oxlint-tsgolint": "^7.0.2003",
-    "scriptc": "^0.1.6",
+    "scriptc": "0.5.1",
     "typescript": "6"
-  }
+  },
+  "trustedDependencies": [
+    "scriptc"
+  ]
 }
