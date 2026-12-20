@@ -18,6 +18,17 @@ let cachedWidth = -1;
 let cachedHeight = -1;
 let cachedTiles: Tile[] = [];
 let cachedLookup = new Map<number, Entry>();
+let markedRef: number[] = [];
+let markedLength = -1;
+let markedSet = new Set<number>();
+function markedIds(marked: number[]): Set<number> {
+  if (marked === markedRef && marked.length === markedLength) return markedSet;
+  markedSet = new Set<number>();
+  for (const id of marked) markedSet.add(id);
+  markedRef = marked;
+  markedLength = marked.length;
+  return markedSet;
+}
 function geometry(rows: Entry[], width: number, height: number): void {
   if (rows === cachedRows && width === cachedWidth && height === cachedHeight) return;
   const weighted: Weight[] = orderEntries(rows, 0, false)
@@ -62,6 +73,7 @@ function treemap(view: Frame, width: number, height: number): string[] {
   const grid: string[] = [];
   for (let i = 0; i < height * width; i++) grid.push(" ");
   geometry(view.rows, width, height);
+  const ids = markedIds(view.marked);
   const current = view.rows[view.cursor];
   for (const tile of cachedTiles) {
     const row = cachedLookup.get(tile.id);
@@ -72,7 +84,7 @@ function treemap(view: Frame, width: number, height: number): string[] {
         tile,
         row,
         current !== undefined && current.id === row.id,
-        view.marked.includes(row.id),
+        ids.has(row.id),
       );
   }
   return grid;
@@ -83,7 +95,7 @@ function sidebarRow(view: Frame, i: number, width: number): string {
   const row = view.rows[i];
   const prefix =
     (i === view.cursor ? ">" : " ") +
-    (view.marked.includes(row.id) ? "*" : " ") +
+    (markedIds(view.marked).has(row.id) ? "*" : " ") +
     (row.directory ? "/" : " ");
   const suffix = formatBytes(row.allocated).padStart(10) + (row.complete ? " " : "!");
   return prefix + fit(row.name, width - 14) + suffix;
