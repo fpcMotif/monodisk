@@ -87,6 +87,7 @@ try {
     let mode = 0;
     let reverse = false;
     let marked: number[] = [];
+    let markedIds = new Set<number>();
     let markedRows: Entry[] = [];
     let confirm = false;
     let dirty = true;
@@ -188,23 +189,27 @@ try {
       }
       if (k === 32 && rows.length) {
         const row = rows[cursor];
-        if (marked.includes(row.id)) {
+        if (markedIds.has(row.id)) {
+          markedIds.delete(row.id);
           marked = marked.filter((id) => id !== row.id);
           markedRows = markedRows.filter((item) => item.id !== row.id);
         } else {
+          markedIds.add(row.id);
           marked.push(row.id);
           markedRows.push(row);
         }
       }
       if (k === 97)
         for (const row of rows) {
-          if (!marked.includes(row.id)) {
+          if (!markedIds.has(row.id)) {
+            markedIds.add(row.id);
             marked.push(row.id);
             markedRows.push(row);
           }
         }
       if (k === 99) {
         marked = [];
+        markedIds = new Set<number>();
         markedRows = [];
       }
       if (k === 117) rescan = true;

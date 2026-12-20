@@ -50,3 +50,15 @@ test("tiny terminals stay bounded and cursor changes reuse correct geometry", ()
   expect(second).not.toBe(first);
   expect(second).toContain("marked 1");
 });
+test("marked rows show a star as the marks change", () => {
+  const marks: number[] = [];
+  const none = render(rows, 0, marks, "/", 120, 24, "size", "");
+  expect(none).not.toContain("*");
+  marks.push(2);
+  const one = render(rows, 0, marks, "/", 120, 24, "size", "");
+  expect(one).toContain("* ");
+  expect(one).toContain("marked 1");
+  const swapped = render(rows, 0, [1], "/", 120, 24, "size", "");
+  expect(swapped).not.toBe(one);
+  expect(render(rows, 0, [], "/", 120, 24, "size", "")).toBe(none);
+});
